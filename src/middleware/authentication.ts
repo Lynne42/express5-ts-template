@@ -1,7 +1,9 @@
-import type { RequestHandler, Request, Response, NextFunction } from "express";
-const { unless } = require("express-unless");
+import type { RequestHandler } from "express";
+import { unless } from 'express-unless';
+// const { unless } = require("express-unless");
 import { getJwtTokenFromHeader } from '@/features/user-authentication/user-authentication-helpers.js';
-
+import { ApiError, ERROR_CODES } from '@/utils/api-error.js';
+import { error as responseError } from '@/utils/response.js';
 interface MiddlewareWithUnless extends RequestHandler {
   unless?: typeof unless;
 }
@@ -20,12 +22,18 @@ const requireAuthentication: MiddlewareWithUnless = (req, res, next) => {
     }
     const tokenPayload = getJwtTokenFromHeader(req);
     if (!tokenPayload) {
-      return res.status(401).json({ message: 'Unauthorized: Invalid or expired token' });
+      throw new ApiError(ERROR_CODES.UNAUTHORIZED, 'Unauthorized: Invalid or expired token', 401);
     }
     (req as any).user = tokenPayload;
     next();
-  } catch {
-    return res.status(401).json({ message: 'Unauthorized: Invalid or expired token' });
+  } catch (error) {
+    if(error?.name === 'TokenExpiredError') {
+      return res.status(401).json(responseError(401, 'token已过期'))
+    } 
+    if(error?.name === 'JsonWebTokenError') {
+      return res.status(403).json(responseError(403, 'token无效'))
+    }
+    next(error)
   }
 };
 

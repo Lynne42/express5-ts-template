@@ -16,6 +16,17 @@ export async function saveUserProfileToDatabase(
   return prisma.userProfile.create({ data: userProfile });
 }
 
+/**
+ * Saves many users profile to the database.
+ * @param userProfiles The user profiles to save.
+ * @return {*}
+ */
+export async function saveManyUserProfilesToDatabase(
+  userProfiles: Prisma.UserProfileCreateInput[],
+) {
+  return prisma.userProfile.createMany({ data: userProfiles });
+}
+
 /* READ */
 
 /**
@@ -25,7 +36,7 @@ export async function saveUserProfileToDatabase(
  * @returns The user profile or null.
  */
 export async function retrieveUserProfileFromDatabaseById(
-  id: number, // or string, depending on your schema
+  id: string, // or string, depending on your schema
 ) {
   return prisma.userProfile.findUnique({ where: { id } });
 }
@@ -52,15 +63,18 @@ export async function retrieveUserProfileFromDatabaseByEmail(
 export async function retrieveManyUserProfilesFromDatabase({
   page = 0,
   pageSize = 10,
+  ...other
 }: {
   page?: number;
   pageSize?: number;
+  [key: string]: any;
 }) {
   const skip = (page - 1) * pageSize;
   return prisma.userProfile.findMany({
     skip,
     take: pageSize,
     orderBy: { createdAt: 'desc' },
+    where: other,
   });
 }
 
@@ -93,4 +107,20 @@ export async function updateUserProfileInDatabaseById({
  */
 export async function deleteUserProfileFromDatabaseById(id: UserProfile['id']) {
   return prisma.userProfile.delete({ where: { id } });
+}
+
+/**
+ * 批量删除指定id的用户
+ * Deletes many user profiles by their ids.
+ *
+ * @param ids The ids of the user profiles. 
+ * @return {*}
+ */
+export async function deleteManyUserProfilesFromDatabaseByIds(ids: UserProfile['id'][]) {
+  return prisma.userProfile.deleteMany({ where: { id: { in: ids } } });
+}
+
+/* CLEAR */
+export async function clearUserProfilesInDatabase() {
+  return prisma.userProfile.deleteMany();
 }

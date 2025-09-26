@@ -16,7 +16,7 @@ dotenv.config();
  * @returns The hashed password.
  */
 export async function hashPassword(password: string) {
-    return await bcrypt.hash(password, 10);
+  return await bcrypt.hash(password, 10);
 }
 
 /**
@@ -27,10 +27,10 @@ export async function hashPassword(password: string) {
  * @returns True if the password is valid, false otherwise.
  */
 export async function getIsPasswordValid(
-    password: string,
-    hashedPassword: string,
+  password: string,
+  hashedPassword: string,
 ) {
-    return await bcrypt.compare(password, hashedPassword);
+  return await bcrypt.compare(password, hashedPassword);
 }
 
 /**
@@ -41,35 +41,35 @@ export async function getIsPasswordValid(
  * @returns The generated JWT token.
  */
 export function generateJwtToken(userProfile: UserProfile) {
-    const tokenPayload = {
-        id: userProfile.id,
-        email: userProfile.email,
-    };
-    return jwt.sign(tokenPayload, process.env.JWT_SECRET as string, {
-        expiresIn: 60 * 60 * 24 * 365, // 1 year
-    });
+  const tokenPayload = {
+    id: userProfile.id,
+    email: userProfile.email,
+  };
+  return jwt.sign(tokenPayload, process.env.JWT_SECRET as string, {
+    expiresIn: 60 * 60 * 24 * 365, // 1 year
+  });
 }
 
 /**
  * Generate a JWT access token
  */
 export function generateAccessToken(userProfile: UserProfile) {
-    const tokenPayload = {
-        id: userProfile.id,
-        email: userProfile.email,
-    };
-    return jwt.sign(tokenPayload, ACCESS_TOKEN_SECRET, { expiresIn: process.env.ACCESS_TOKEN_EXPIRATION || "15m" });
+  const tokenPayload = {
+    id: userProfile.id,
+    email: userProfile.email,
+  };
+  return jwt.sign(tokenPayload, ACCESS_TOKEN_SECRET, { expiresIn: process.env.ACCESS_TOKEN_EXPIRATION || "15m" });
 }
 
 /**
  * Generate a JWT refresh token
  */
 export function generateRefreshToken(userProfile: UserProfile) {
-    const tokenPayload: object = {
-        id: userProfile.id,
-        email: userProfile.email,
-    };
-    return jwt.sign(tokenPayload, REFRESH_TOKEN_SECRET, { expiresIn: process.env.REFRESH_TOKEN_EXPIRATION || "7d" });
+  const tokenPayload: object = {
+    id: userProfile.id,
+    email: userProfile.email,
+  };
+  return jwt.sign(tokenPayload, REFRESH_TOKEN_SECRET, { expiresIn: process.env.REFRESH_TOKEN_EXPIRATION || "7d" });
 }
 
 /**
@@ -113,9 +113,15 @@ export function getJwtTokenFromHeader(request: Request) {
 
 
 export function validateRefreshToken(refreshToken: string) {
+  try {
     const decodedToken = jwt.verify(refreshToken, REFRESH_TOKEN_SECRET as string);
     if (isTokenValid(decodedToken)) {
-        return decodedToken;
+      return decodedToken;
     }
-    throw new Error('Invalid token payload');
+    return null
+
+  } catch (error) {
+    return null;
+  }
 }
+

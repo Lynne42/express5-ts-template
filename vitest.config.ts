@@ -13,5 +13,12 @@ if (process.env.NODE_ENV === 'test') {
 
 export default defineConfig({
   plugins: [tsconfigPaths()],
-  test: { globals: true, environment: 'node' },
+  test: {
+    globals: true,
+    setupFiles: ["./src/test/setup.ts"],
+    environment: 'node',
+    coverage: {
+      reporter: ['text', 'json', 'html'],
+    },
+  },
 });
